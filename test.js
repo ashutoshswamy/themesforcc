@@ -22,11 +22,19 @@ for (const [n, t] of Object.entries(themes)) {
   }
 }
 for (const [n, { scene, fg, muted }] of Object.entries(themes)) {
-  for (const sky of [scene.top, scene.bottom, scene.sun, ...(scene.skyline?.svg.match(/#[0-9a-f]{6}/g) ?? [])].filter(Boolean)) {
+  for (const sky of [scene.top, scene.bottom, scene.sun, ...(scene.strip?.svg.match(/#[0-9a-f]{6}/g) ?? [])].filter(Boolean)) {
     for (const c of [fg, muted]) if (ratio(c, sky) < 4.5) bad.push(`${n} ${c} on sky ${sky} ${ratio(c, sky).toFixed(2)}`);
   }
 }
-assert.deepStrictEqual(bad, []);
+// Big shapes that move behind text, like the aurora, count too
+const mix = (a, b, o) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * o + parseInt(b.slice(i, i + 2), 16) * (1 - o)).toString(16).padStart(2, '0')).join('');
+for (const [n, { scene, fg, muted }] of Object.entries(themes)) {
+  for (const [, w, h, fill, o = 1] of (scene.tile ?? '').matchAll(/width="(\d+)" height="(\d+)" fill="(#[0-9a-f]{6})"(?: opacity="([\d.]+)")?/g)) {
+    if (w * h < 200) continue;
+    for (const c of [fg, muted]) for (const sky of [scene.top, scene.bottom]) if (ratio(c, mix(fill, sky, +o)) < 4.5) bad.push(`${n} ${c} on ${fill} ${o}`);
+  }
+}
+assert.deepStrictEqual([...new Set(bad)], []);
 
 // Scenes loop without a seam, and nothing piles up
 for (const [n, { scene: s }] of Object.entries(themes)) {

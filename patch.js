@@ -45,14 +45,15 @@ function sunSvg(color) {
 }
 
 // Drawn on the chat area behind its content. Class names carry a hash per Claude Code build, so match the stable prefix.
-function sceneCss(gate, { top, bottom, w, h, tile, move, seconds, sun, skyline, floor = bottom }) {
+function sceneCss(gate, { top, bottom, w, h, tile, move, seconds, sun, strip, floor = bottom }) {
   const chat = `${gate} [class*="chatContainer_"]`;
   const box = `${chat}>[class*="inputContainer_"]`;
   // Claude Code hides scrolled text near the prompt box with flat blocks. They would cover the scene, so ::after takes over that job.
   // Fixed to the panel, so the small blocks that break the rail line can paint the same piece of sky.
   const sky = `${bands(top, bottom)} fixed`;
   const row = `${chat} :is([class*="message_"]>[class*="row_"],[class*="metaMessage_"],[class*="interruptedMessage_"],[class*="slashCommandResultMessage_"])`;
-  let css = `${chat}{isolation:isolate;background:${sky}}
+  const still = (strip ? `${svgUrl(strip.w, strip.h, strip.svg)} 50% 100% repeat-x,` : '') + (sun ? `${sunSvg(sun)} 50% calc(100% - 70px) no-repeat,` : '');
+  let css = `${chat}{isolation:isolate;background:${still}${sky}}
 ${chat} [class*="messagesContainer_"]{background-color:transparent!important}
 ${chat} [class*="messageGradient_"],${box}::before,${box}::after{background:none!important;box-shadow:none!important}
 ${chat} [class*="stickyHeader_"]{background:none!important}
@@ -67,11 +68,10 @@ ${row}:not([data-holds-code=failed],[data-level=failed],[class*="slashCommandRes
   css += `${chat}::after{content:"";position:absolute;pointer-events:none;z-index:3;inset:auto 0 0;height:${FLOOR}px;background:linear-gradient(transparent,${floor} 70%)}\n`;
 
   const behind = `${chat}::before`;
-  if (sun) css += `${behind}{content:"";position:absolute;z-index:-1;pointer-events:none;inset:0;background:${skyline ? `${svgUrl(skyline.w, skyline.h, skyline.svg)} 50% 100% repeat-x,` : ''}${sunSvg(sun)} 50% calc(100% - 70px) no-repeat}\n`;
   if (tile) {
     // Only transform and opacity animate here, so text is not repainted.
-    css += `${behind}{content:"";position:absolute;z-index:-1;pointer-events:none;inset:-${h}px -${w}px 0;background:${svgUrl(w, h, tile)};animation:themesforcc ${seconds}s ${move ? 'linear' : 'ease-in-out'} infinite}
-@keyframes themesforcc{${move ? `to{transform:translate3d(${move[0] * w}px,${move[1] * h}px,0)}` : '50%{opacity:.35}'}}
+    css += `${behind}{content:"";position:absolute;z-index:-1;pointer-events:none;inset:${move ? `-${h}px -${w}px 0` : 0};background:${svgUrl(w, h, tile)};animation:themesforcc ${seconds}s ${move ? 'linear' : 'ease-in-out'} infinite${move?.some((n) => n < 0) ? ' reverse' : ''}}
+@keyframes themesforcc{${move ? `to{transform:translate3d(${Math.abs(move[0]) * w}px,${Math.abs(move[1]) * h}px,0)}` : '50%{opacity:.35}'}}
 @media (prefers-reduced-motion:reduce){${behind}{animation:none}}\n`;
   }
   return css;

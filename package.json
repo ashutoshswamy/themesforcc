@@ -2,7 +2,7 @@
   "name": "themesforcc",
   "displayName": "Themes for CC",
   "description": "Unofficial themes and custom CSS for the Claude Code panel. Not affiliated with Anthropic.",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "publisher": "ashutoshswamy",
   "icon": "icon.png",
   "license": "MIT",
@@ -45,8 +45,16 @@
             "Monsoon",
             "Dusk",
             "Starlight",
+            "Lanterns",
+            "Fireflies",
+            "Aurora",
+            "Arcade",
+            "Halloween",
+            "Diwali",
             "Dawn",
-            "Blossom"
+            "Blossom",
+            "Clouds",
+            "Beach"
           ],
           "scope": "application",
           "description": "Theme for the Claude Code panel. Dark themes show only while VS Code uses a dark color theme, light themes only while it uses a light one."
