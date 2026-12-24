@@ -22,7 +22,7 @@ for (const [n, t] of Object.entries(themes)) {
   }
 }
 for (const [n, { scene, fg, muted }] of Object.entries(themes)) {
-  for (const sky of [scene.top, scene.bottom, scene.sun].filter(Boolean)) {
+  for (const sky of [scene.top, scene.bottom, scene.sun, ...(scene.skyline?.svg.match(/#[0-9a-f]{6}/g) ?? [])].filter(Boolean)) {
     for (const c of [fg, muted]) if (ratio(c, sky) < 4.5) bad.push(`${n} ${c} on sky ${sky} ${ratio(c, sky).toFixed(2)}`);
   }
 }
@@ -31,7 +31,6 @@ assert.deepStrictEqual(bad, []);
 // Scenes loop without a seam, and nothing piles up
 for (const [n, { scene: s }] of Object.entries(themes)) {
   if (s.move) assert.ok(s.move.every(Number.isInteger), `${n} loop`);
-  if (s.ground) assert.ok(240 % s.ground.w === 0, `${n} ground`);
   const css = buildCss(n);
   assert.ok(!/steps\(|background-position|undefined|NaN/.test(css), `${n} motion`);
   assert.ok(css.includes('svg{--app-claude-orange:#d97757}'), `${n} Claude logo`);

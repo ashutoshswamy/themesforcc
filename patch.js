@@ -45,7 +45,7 @@ function sunSvg(color) {
 }
 
 // Drawn on the chat area behind its content. Class names carry a hash per Claude Code build, so match the stable prefix.
-function sceneCss(gate, { top, bottom, w, h, tile, move, seconds, ground, sun }) {
+function sceneCss(gate, { top, bottom, w, h, tile, move, seconds, sun, skyline, floor = bottom }) {
   const chat = `${gate} [class*="chatContainer_"]`;
   const box = `${chat}>[class*="inputContainer_"]`;
   // Claude Code hides scrolled text near the prompt box with flat blocks. They would cover the scene, so ::after takes over that job.
@@ -63,11 +63,11 @@ ${chat} [data-message-stamp]{background:${sky}!important}
 ${row}::before{box-shadow:none!important}
 ${row}:not([data-holds-code=failed],[data-level=failed],[class*="slashCommandResultMessage_"])::before{background:${sky}!important}\n`;
 
-  // Hides text that scrolls under the prompt box; ground is a still strip in front of it.
-  css += `${chat}::after{content:"";position:absolute;pointer-events:none;z-index:3;inset:auto 0 0;height:${FLOOR}px;background:${ground ? `${svgUrl(ground.w, ground.h, ground.svg)} 0 ${FLOOR - ground.h}px repeat-x,` : ''}linear-gradient(transparent,${bottom} 70%)}\n`;
+  // Hides text that scrolls under the prompt box.
+  css += `${chat}::after{content:"";position:absolute;pointer-events:none;z-index:3;inset:auto 0 0;height:${FLOOR}px;background:linear-gradient(transparent,${floor} 70%)}\n`;
 
   const behind = `${chat}::before`;
-  if (sun) css += `${behind}{content:"";position:absolute;z-index:-1;pointer-events:none;inset:0;background:${sunSvg(sun)} 50% calc(100% - 70px) no-repeat}\n`;
+  if (sun) css += `${behind}{content:"";position:absolute;z-index:-1;pointer-events:none;inset:0;background:${skyline ? `${svgUrl(skyline.w, skyline.h, skyline.svg)} 50% 100% repeat-x,` : ''}${sunSvg(sun)} 50% calc(100% - 70px) no-repeat}\n`;
   if (tile) {
     // Only transform and opacity animate here, so text is not repainted.
     css += `${behind}{content:"";position:absolute;z-index:-1;pointer-events:none;inset:-${h}px -${w}px 0;background:${svgUrl(w, h, tile)};animation:themesforcc ${seconds}s ${move ? 'linear' : 'ease-in-out'} infinite}

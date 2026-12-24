@@ -6,8 +6,8 @@ Run **Themes for CC: Select Theme** from the Command Palette, then reload the wi
 
 | VS Code theme | Scenes |
 | --- | --- |
-| Dark | Snowfall, Autumn (falling leaves), Monsoon (rain), Dusk, Starlight |
-| Light | Dawn, Blossom (falling petals) |
+| Dark | Snowfall, Autumn (falling leaves), Monsoon (rain), Dusk (city skyline), Starlight |
+| Light | Dawn (city skyline), Blossom (falling petals) |
 
 Scenes are pixel art drawn behind the chat. Scenes hold still when your system asks for reduced motion.
 

@@ -2,7 +2,7 @@
   "name": "themesforcc",
   "displayName": "Themes for CC",
   "description": "Unofficial themes and custom CSS for the Claude Code panel. Not affiliated with Anthropic.",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "publisher": "ashutoshswamy",
   "icon": "icon.png",
   "license": "MIT",
