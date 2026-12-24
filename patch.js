@@ -53,6 +53,8 @@ function sceneCss(gate, { top, bottom, w, h, tile, move, step, seconds, ground, 
   let css = `${chat}{isolation:isolate;background:${bands(top, bottom)}}
 ${chat} [class*="messagesContainer_"]{background-color:transparent!important}
 ${chat} [class*="messageGradient_"],${box}::before,${box}::after{background:none!important;box-shadow:none!important}
+${chat} [class*="stickyHeader_"]{background:none!important}
+${chat} [class*="turnHeader_"]::before,${chat} [class*="turnHeader_"]::after{background:none!important;pointer-events:none!important}
 ${chat} [class*="topSpacer_"]{background:${top}!important}
 ${chat} [data-reply-stamp] [class*="stamp_"]{background:none!important}\n`;
 
