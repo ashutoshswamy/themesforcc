@@ -1,0 +1,57 @@
+const assert = require('assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { execFileSync } = require('child_process');
+const themes = require('./themes');
+const { apply, buildCss } = require('./patch');
+
+// Setting enum matches the shipped themes
+const props = require('./package.json').contributes.configuration.properties;
+assert.deepStrictEqual(props['themesforcc.theme'].enum, ['None', ...Object.keys(themes)]);
+
+// Text is readable (WCAG AA)
+const lum = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255)
+  .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+  .reduce((s, c, i) => s + c * [0.2126, 0.7152, 0.0722][i], 0);
+const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+const bad = [];
+for (const [n, t] of Object.entries(themes)) {
+  for (const [f, b] of [['fg', 'bg'], ['fg', 'surface'], ['muted', 'bg'], ['muted', 'surface'], ['on', 'accent'], ['red', 'bg'], ['green', 'bg'], ['yellow', 'bg'], ['blue', 'bg']]) {
+    if (ratio(t[f], t[b]) < 4.5) bad.push(`${n} ${f}/${b} ${ratio(t[f], t[b]).toFixed(2)}`);
+  }
+}
+for (const [n, { scene, fg, muted }] of Object.entries(themes)) {
+  for (const sky of [scene.top, scene.bottom, scene.sun].filter(Boolean)) {
+    for (const c of [fg, muted]) if (ratio(c, sky) < 4.5) bad.push(`${n} ${c} on sky ${sky} ${ratio(c, sky).toFixed(2)}`);
+  }
+}
+assert.deepStrictEqual(bad, []);
+
+// Pixel steps are whole numbers, or motion drifts off the grid
+for (const [n, { scene: s }] of Object.entries(themes)) {
+  if (s.move) assert.ok(Number.isInteger(s.h / s.step), `${n} step`);
+  for (const g of [s.ground, s.cap]) if (g) assert.ok(Number.isInteger(g.h / 3) && 240 % g.w === 0, `${n} pile`);
+}
+
+// Apply, switch, reapply, uninstall: original bytes come back
+const root = fs.mkdtempSync(path.join(os.tmpdir(), 'themesforcc-'));
+try {
+  const claude = path.join(root, 'anthropic.claude-code-1.0.0');
+  const file = path.join(claude, 'webview', 'index.css');
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, 'a{color:red}');
+  assert.strictEqual(apply(claude, buildCss('Snowfall')), true);
+  assert.strictEqual(apply(claude, buildCss('Snowfall')), false);
+  apply(claude, buildCss('Autumn', 'b{top:0}'));
+  const css = fs.readFileSync(file, 'utf8');
+  assert.ok(css.includes(themes.Autumn.bg) && !css.includes(themes.Snowfall.bg) && css.endsWith('b{top:0}'));
+  const self = path.join(root, 'themesforcc');
+  fs.mkdirSync(self);
+  for (const f of ['patch.js', 'themes.js', 'uninstall.js']) fs.copyFileSync(path.join(__dirname, f), path.join(self, f));
+  execFileSync(process.execPath, [path.join(self, 'uninstall.js')]);
+  assert.strictEqual(fs.readFileSync(file, 'utf8'), 'a{color:red}');
+} finally {
+  fs.rmSync(root, { recursive: true, force: true });
+}
+console.log('ok');

@@ -1,0 +1,67 @@
+{
+  "name": "themesforcc",
+  "displayName": "Themes for CC",
+  "description": "Unofficial themes and custom CSS for the Claude Code panel. Not affiliated with Anthropic.",
+  "version": "0.1.0",
+  "publisher": "ashutoshswamy",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ashutoshswamy/themesforcc.git"
+  },
+  "private": true,
+  "engines": {
+    "vscode": "^1.94.0"
+  },
+  "categories": [
+    "Themes"
+  ],
+  "extensionKind": [
+    "workspace"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "themesforcc.selectTheme",
+        "title": "Select Theme",
+        "category": "Themes for CC"
+      }
+    ],
+    "configuration": {
+      "title": "Themes for CC",
+      "properties": {
+        "themesforcc.theme": {
+          "type": "string",
+          "default": "None",
+          "enum": [
+            "None",
+            "Snowfall",
+            "Autumn",
+            "Monsoon",
+            "Dusk",
+            "Starlight",
+            "Dawn",
+            "Blossom"
+          ],
+          "scope": "application",
+          "description": "Theme for the Claude Code panel. Dark themes show only while VS Code uses a dark color theme, light themes only while it uses a light one."
+        },
+        "themesforcc.customCss": {
+          "type": "string",
+          "default": "",
+          "scope": "application",
+          "editPresentation": "multilineText",
+          "description": "Extra CSS for the Claude Code panel, added after the theme."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "test": "node test.js",
+    "vscode:uninstall": "node ./uninstall.js"
+  }
+}
