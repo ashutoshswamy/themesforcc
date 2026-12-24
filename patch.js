@@ -89,7 +89,8 @@ function buildCss(name, customCss = '') {
     // The kind gate matters: Claude Code clamps text lightness per kind, so a dark palette in light mode is unreadable.
     const gate = `html:has(body.vscode-${t.kind})`;
     css = `${gate}{${vars.map((v) => v + '!important').join(';')};--app-claude-clay-button-orange:${fill}}
-${gate} body{--app-brand-fill-strong:${fill}}\n`;
+${gate} body{--app-brand-fill-strong:${fill}}
+${gate} svg{--app-claude-orange:#d97757}\n`; // The Claude logo and mascot keep their own color.
     css += sceneCss(gate, t.scene);
   }
   return css + customCss;

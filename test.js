@@ -34,6 +34,7 @@ for (const [n, { scene: s }] of Object.entries(themes)) {
   if (s.ground) assert.ok(240 % s.ground.w === 0, `${n} ground`);
   const css = buildCss(n);
   assert.ok(!/steps\(|background-position|undefined|NaN/.test(css), `${n} motion`);
+  assert.ok(css.includes('svg{--app-claude-orange:#d97757}'), `${n} Claude logo`);
 }
 
 // Apply, switch, reapply, uninstall: original bytes come back
