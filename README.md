@@ -9,7 +9,7 @@ Run **Themes for CC: Select Theme** from the Command Palette, then reload the wi
 | Dark | Snowfall, Autumn (falling leaves), Monsoon (rain), Dusk, Starlight |
 | Light | Dawn, Blossom (falling petals) |
 
-Scenes are pixel art drawn behind the chat. Snow, leaves and petals pile up over two minutes, and snow also settles on the prompt box. Piles start over when the panel reloads. Scenes hold still when your system asks for reduced motion.
+Scenes are pixel art drawn behind the chat. Scenes hold still when your system asks for reduced motion.
 
 For your own styling, set `themesforcc.customCss`:
 

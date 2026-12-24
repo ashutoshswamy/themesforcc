@@ -1,3 +1,5 @@
 .vscode/**
 .gitignore
 test.js
+launch-video/**
+icon.svg

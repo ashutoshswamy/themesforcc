@@ -28,10 +28,12 @@ for (const [n, { scene, fg, muted }] of Object.entries(themes)) {
 }
 assert.deepStrictEqual(bad, []);
 
-// Pixel steps are whole numbers, or motion drifts off the grid
+// Scenes loop without a seam, and nothing piles up
 for (const [n, { scene: s }] of Object.entries(themes)) {
-  if (s.move) assert.ok(Number.isInteger(s.h / s.step), `${n} step`);
-  for (const g of [s.ground, s.cap]) if (g) assert.ok(Number.isInteger(g.h / 3) && 240 % g.w === 0, `${n} pile`);
+  if (s.move) assert.ok(s.move.every(Number.isInteger), `${n} loop`);
+  if (s.ground) assert.ok(240 % s.ground.w === 0, `${n} ground`);
+  const css = buildCss(n);
+  assert.ok(!/steps\(|background-position|undefined|NaN/.test(css), `${n} motion`);
 }
 
 // Apply, switch, reapply, uninstall: original bytes come back

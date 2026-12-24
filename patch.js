@@ -45,41 +45,35 @@ function sunSvg(color) {
 }
 
 // Drawn on the chat area behind its content. Class names carry a hash per Claude Code build, so match the stable prefix.
-function sceneCss(gate, { top, bottom, w, h, tile, move, step, seconds, ground, cap, collect, sun }) {
+function sceneCss(gate, { top, bottom, w, h, tile, move, seconds, ground, sun }) {
   const chat = `${gate} [class*="chatContainer_"]`;
   const box = `${chat}>[class*="inputContainer_"]`;
-  const moving = [];
   // Claude Code hides scrolled text near the prompt box with flat blocks. They would cover the scene, so ::after takes over that job.
-  let css = `${chat}{isolation:isolate;background:${bands(top, bottom)}}
+  // Fixed to the panel, so the small blocks that break the rail line can paint the same piece of sky.
+  const sky = `${bands(top, bottom)} fixed`;
+  const row = `${chat} :is([class*="message_"]>[class*="row_"],[class*="metaMessage_"],[class*="interruptedMessage_"],[class*="slashCommandResultMessage_"])`;
+  let css = `${chat}{isolation:isolate;background:${sky}}
 ${chat} [class*="messagesContainer_"]{background-color:transparent!important}
 ${chat} [class*="messageGradient_"],${box}::before,${box}::after{background:none!important;box-shadow:none!important}
 ${chat} [class*="stickyHeader_"]{background:none!important}
 ${chat} [class*="turnHeader_"]::before,${chat} [class*="turnHeader_"]::after{background:none!important;pointer-events:none!important}
-${chat} [class*="topSpacer_"]{background:${top}!important}
-${chat} [data-reply-stamp] [class*="stamp_"]{background:none!important}\n`;
+${chat} [class*="topSpacer_"]{background:${sky}!important}
+${chat} [data-reply-stamp] [class*="stamp_"]{background:none!important}
+${chat} [data-message-stamp]{background:${sky}!important}
+${row}::before{box-shadow:none!important}
+${row}:not([data-holds-code=failed],[data-level=failed],[class*="slashCommandResultMessage_"])::before{background:${sky}!important}\n`;
 
-  // Piles rise in pixel steps by sliding the picture up inside its strip.
-  const strip = (sel, name, g, rest, floor = 0) => {
-    css += `${sel}{content:"";position:absolute;pointer-events:none;image-rendering:pixelated;${rest}}\n`;
-    if (!collect || !g) return;
-    moving.push(sel);
-    css += `${sel}{animation:themesforcc-${name} ${collect}s steps(${g.h / 3}) both}
-@keyframes themesforcc-${name}{from{background-position:0 ${floor + g.h}px,0 0}}\n`;
-  };
-  const fade = `linear-gradient(transparent,${bottom} 70%)`;
-  strip(`${chat}::after`, 'ground', ground, `z-index:3;inset:auto 0 0;height:${FLOOR}px;background:${ground ? `${svgUrl(ground.w, ground.h, ground.svg)} 0 ${FLOOR - ground.h}px repeat-x,` : ''}${fade}`, ground && FLOOR - ground.h);
-  if (cap) strip(`${chat} fieldset[class*="inputContainer_"]::before`, 'cap', cap, `inset:auto 9px 100%;height:${cap.h}px;background:${svgUrl(cap.w, cap.h, cap.svg)} 0 0 repeat-x`);
+  // Hides text that scrolls under the prompt box; ground is a still strip in front of it.
+  css += `${chat}::after{content:"";position:absolute;pointer-events:none;z-index:3;inset:auto 0 0;height:${FLOOR}px;background:${ground ? `${svgUrl(ground.w, ground.h, ground.svg)} 0 ${FLOOR - ground.h}px repeat-x,` : ''}linear-gradient(transparent,${bottom} 70%)}\n`;
 
   const behind = `${chat}::before`;
   if (sun) css += `${behind}{content:"";position:absolute;z-index:-1;pointer-events:none;inset:0;background:${sunSvg(sun)} 50% calc(100% - 70px) no-repeat}\n`;
   if (tile) {
-    moving.push(behind);
-    const timing = move ? `steps(${h / step})` : 'steps(4)';
     // Only transform and opacity animate here, so text is not repainted.
-    css += `${behind}{content:"";position:absolute;z-index:-1;pointer-events:none;inset:-${h}px -${w}px 0;background:${svgUrl(w, h, tile)};animation:themesforcc ${seconds}s ${timing} infinite}
-@keyframes themesforcc{${move ? `to{transform:translate3d(${move[0] * w}px,${move[1] * h}px,0)}` : '50%{opacity:.35}'}}\n`;
+    css += `${behind}{content:"";position:absolute;z-index:-1;pointer-events:none;inset:-${h}px -${w}px 0;background:${svgUrl(w, h, tile)};animation:themesforcc ${seconds}s ${move ? 'linear' : 'ease-in-out'} infinite}
+@keyframes themesforcc{${move ? `to{transform:translate3d(${move[0] * w}px,${move[1] * h}px,0)}` : '50%{opacity:.35}'}}
+@media (prefers-reduced-motion:reduce){${behind}{animation:none}}\n`;
   }
-  if (moving.length) css += `@media (prefers-reduced-motion:reduce){${moving}{animation:none}}\n`;
   return css;
 }
 
