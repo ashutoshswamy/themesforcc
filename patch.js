@@ -52,7 +52,9 @@ function sceneCss(gate, { top, bottom, w, h, tile, move, step, seconds, ground, 
   // Claude Code hides scrolled text near the prompt box with flat blocks. They would cover the scene, so ::after takes over that job.
   let css = `${chat}{isolation:isolate;background:${bands(top, bottom)}}
 ${chat} [class*="messagesContainer_"]{background-color:transparent!important}
-${chat} [class*="messageGradient_"],${box}::before,${box}::after{background:none!important;box-shadow:none!important}\n`;
+${chat} [class*="messageGradient_"],${box}::before,${box}::after{background:none!important;box-shadow:none!important}
+${chat} [class*="topSpacer_"]{background:${top}!important}
+${chat} [data-reply-stamp] [class*="stamp_"]{background:none!important}\n`;
 
   // Piles rise in pixel steps by sliding the picture up inside its strip.
   const strip = (sel, name, g, rest, floor = 0) => {
